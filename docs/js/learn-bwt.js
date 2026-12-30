@@ -69,11 +69,11 @@ export function buildBwtLesson(container, { chars, order, primary }) {
   });
 
   frames.push({
-    caption: `The primary index (${primary}) marks the row of the ORIGINAL block in the sorted matrix — needed to invert the transform.`,
+    caption: `The primary index (${primary}) marks the ORIGINAL block “${chars.join('')}” at rank ${primary} (★). To decompress, the decoder finds that row and walks the sorted matrix backwards, rebuilding the original text.`,
     draw: (d) => {
       order.forEach((start, rank) => {
         const r = row();
-        r.append(label(`rank ${rank}`));
+        r.append(label(rank === primary ? 'original ★' : `rank ${rank}`));
         rotation(chars, start).forEach((ch, k) => r.append(cell(ch, rank === primary ? 'active' : k === n - 1 ? 'last' : '')));
         d.append(r);
       });
