@@ -50,6 +50,7 @@ export function buildArithLesson(container) {
   const model = SYMBOLS.map((s) => ({ ...s }));
   let lo = 0;
   let hi = 1;
+  let totalBits = 0;
   const frames = [{
     caption: 'Illustration: arithmetic coding keeps a code interval between 0 and 1. Each symbol owns a slice proportional to its frequency.',
     draw: (d) => d.append(intervalDiagram(model, lo, hi, null)),
@@ -63,6 +64,7 @@ export function buildArithLesson(container) {
     const shareHi = cum[i + 1] / total;
     const p = model[i].freq / total;
     const bits = -Math.log2(p);
+    totalBits += bits;
     const slice = { lo: shareLo, hi: shareHi };
     frames.push({
       caption: `Symbol “${ch}” owns slice ${shareLo.toFixed(2)}–${shareHi.toFixed(2)} of the interval (p = ${p.toFixed(2)} ≈ ${bits.toFixed(2)} bits). Narrow the interval to that slice.`,
@@ -74,7 +76,7 @@ export function buildArithLesson(container) {
     hi = oldLo + (oldHi - oldLo) * shareHi;
     model[i].freq += 1;
     frames.push({
-      caption: `Interval narrowed to [${lo.toFixed(3)}, ${hi.toFixed(3)}]. The model adapts: “${ch}” becomes more likely, so next time it gets a smaller slice.`,
+      caption: `Interval narrowed to [${lo.toFixed(3)}, ${hi.toFixed(3)}] · ≈ ${totalBits.toFixed(2)} bits total so far. The model adapts: “${ch}” becomes more likely, so next time it gets a smaller slice.`,
       draw: (d) => d.append(intervalDiagram(model, lo, hi, null)),
     });
   });
