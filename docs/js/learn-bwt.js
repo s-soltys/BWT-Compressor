@@ -7,6 +7,13 @@ function rotation(chars, start) {
   return Array.from({ length: n }, (_, k) => chars[(start + k) % n]);
 }
 
+
+function tint(ch) {
+  const code = ch.charCodeAt(0) || 32;
+  const hue = (code * 47) % 360;
+  return `hsl(${hue}, 70%, 85%)`;
+}
+
 export function buildBwtLesson(container, { chars, order, primary }) {
   const n = chars.length;
   const frames = [{
@@ -77,6 +84,31 @@ export function buildBwtLesson(container, { chars, order, primary }) {
         rotation(chars, start).forEach((ch, k) => r.append(cell(ch, rank === primary ? 'active' : k === n - 1 ? 'last' : '')));
         d.append(r);
       });
+    },
+  });
+
+
+  frames.push({
+    caption: 'Colors represent byte values. In the sorted matrix, similar bytes cluster together — watch the last column (yellow) group them. That clustering is what makes MTF and arithmetic coding compress well next.',
+    draw: (d) => {
+      order.forEach((start, rank) => {
+        const r = row();
+        r.append(label(`rank ${rank}`));
+        rotation(chars, start).forEach((ch, k) => {
+          const c = cell(ch, k === n - 1 ? 'last' : '');
+          if (k !== n - 1) c.style.background = tint(ch);
+          r.append(c);
+        });
+        d.append(r);
+      });
+      const legendRow = row();
+      legendRow.append(label('byte colors'));
+      ['a', 'b', 'n', ' '].forEach((ch) => {
+        const c = cell(ch === ' ' ? '·' : ch);
+        c.style.background = tint(ch);
+        legendRow.append(c);
+      });
+      d.append(legendRow);
     },
   });
 
