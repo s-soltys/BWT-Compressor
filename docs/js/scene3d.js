@@ -63,7 +63,8 @@ function fitRenderer(renderable, container) {
     renderable.camera.updateProjectionMatrix();
   };
   resize();
-  window.addEventListener('resize', resize);
+  requestAnimationFrame(resize);
+  new ResizeObserver(resize).observe(container);
   return resize;
 }
 
@@ -145,7 +146,7 @@ export class BwtScene {
 
     const n = this.n;
     this.spacing = 1.25;
-    this.camera.position.set(n * 0.9, n * 0.55 + 3, n * 1.6 + 6);
+    this.camera.position.set(n * 0.55, n * 0.4 + 2, n * 1.1 + 4);
     this.controls.target.set(0, (n - 1) * this.spacing / 2, 0);
 
     // one group per rotation; group k holds rotation starting at k
@@ -195,7 +196,7 @@ export class BwtScene {
       const duration = 1800;
       const step = (now) => {
         const t = Math.min(1, (now - startTime) / duration);
-        const ease = t < 0.5 ? 2 * t * t : -1 + (4 * t - 1) * t;
+        const ease = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
         targets.forEach((target, i) => {
           target.row.position.y = from[i] + (target.y - from[i]) * ease;
         });

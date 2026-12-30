@@ -86,6 +86,7 @@ function renderMtf(bytes) {
 function runPipeline() {
   const text = $('input-text').value;
   const bytes = encoder.encode(text);
+  $('stages').hidden = false;
   lastBytes = bytes;
   lastCompressed = null;
   $('verify-btn').disabled = true;
@@ -128,8 +129,6 @@ function runPipeline() {
   const mtf = run('stage_mtf', bwtFull);
   lastMtf = mtf;
   renderMtf(mtf);
-
-  $('stages').hidden = false;
 }
 
 // ---------------- arithmetic illustration ----------------
