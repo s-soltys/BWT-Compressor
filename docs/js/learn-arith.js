@@ -51,6 +51,7 @@ function intervalDiagram(model, lo, hi, slice) {
 }
 
 export function buildArithLesson(container, { output } = {}) {
+  const initialModel = SYMBOLS.map((s) => ({ ...s }));
   const model = SYMBOLS.map((s) => ({ ...s }));
   let lo = 0;
   let hi = 1;
@@ -93,7 +94,7 @@ export function buildArithLesson(container, { output } = {}) {
 
   frames.push({
     caption: 'Decoding mirrors this: start at [0,1), use the bit stream to pick a slice, output that symbol, narrow the interval, and repeat.',
-    draw: (d) => d.append(intervalDiagram(model, 0, 1, { lo: 0.5, hi: 0.8 })),
+    draw: (d) => d.append(intervalDiagram(initialModel, 0, 1, { lo: 0.5, hi: 0.8 })),
   });
   frames.push({
     caption: 'After the last symbol, the final narrow interval defines one binary fraction — that fraction IS the compressed data.',
@@ -107,7 +108,7 @@ export function buildArithLesson(container, { output } = {}) {
       draw: (d) => {
         const r = row();
         r.append(label('real MTF'));
-        Array.from(output.slice(0, 24)).forEach((v) => r.append(cell(String(v), v <= 1 ? 'repeat' : '')));
+        Array.from(output.slice(0, 24)).forEach((v) => r.append(cell(String(v), v <= 1 ? 'repeat num' : 'num')));
         d.append(r);
       },
     });
