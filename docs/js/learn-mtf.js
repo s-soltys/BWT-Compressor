@@ -5,7 +5,7 @@ import { createPlayer, cell, row, label } from './player.js';
 const ALPHABET = ['A', 'B', 'C', 'D'];
 const SEQUENCE = ['B', 'A', 'B', 'D', 'A', 'B'];
 
-export function buildMtfLesson(container) {
+export function buildMtfLesson(container, { output } = {}) {
   let list = [...ALPHABET];
   const outputs = [];
   const frames = [{
@@ -60,6 +60,19 @@ export function buildMtfLesson(container) {
       d.append(r);
     },
   });
+
+
+  if (output && output.length) {
+    frames.push({
+      caption: `Your real pipeline output: the first ${Math.min(24, output.length)} MTF values. Many are 0 or 1 — tiny codes for the bytes that appear most often.`,
+      draw: (d) => {
+        const r = row();
+        r.append(label('real MTF'));
+        Array.from(output.slice(0, 24)).forEach((v) => r.append(cell(String(v), v <= 1 ? 'repeat' : '')));
+        d.append(r);
+      },
+    });
+  }
 
   return createPlayer(container, { frames, interval: 2000 });
 }
