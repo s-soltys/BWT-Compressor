@@ -266,51 +266,19 @@ footer a { color: var(--orange); }
 code { background: var(--cream); padding: 0.1em 0.35em; border-radius: 4px; font-family: var(--font-mono); font-size: 0.9em; }
 footer code { background: #262626; color: var(--paper); }
 
-/* ---------- pixel fox guide ---------- */
-.guide {
-  position: fixed;
-  right: 0.8rem;
-  bottom: 0.8rem;
-  z-index: 20;
+/* ---------- inline fox tips ---------- */
+.fox-tip {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.4rem;
-  max-width: min(320px, calc(100vw - 1.6rem));
-}
-.guide[hidden] { display: none; }
-.guide-bubble {
-  position: relative;
-  background: var(--paper);
-  border: 1px solid var(--line);
+  align-items: center;
+  gap: 0.8rem;
+  background: var(--cream);
+  border: 1px solid #f0d9c2;
   border-radius: var(--radius);
-  box-shadow: 0 8px 28px rgba(10, 10, 10, 0.14);
-  padding: 0.7rem 1.8rem 0.7rem 0.8rem;
-  font-size: 0.85rem;
+  padding: 0.7rem 0.9rem;
+  margin: 1rem 0;
 }
-.guide-bubble p { margin: 0; }
-.guide-close {
-  position: absolute;
-  top: 0.2rem;
-  right: 0.2rem;
-  padding: 0 0.4rem;
-  background: transparent;
-  color: var(--muted);
-  border: none;
-  box-shadow: none;
-  font-weight: 700;
-}
-.guide-close:hover { background: var(--cream); transform: none; }
-#guide-fox {
-  width: 56px;
-  height: 56px;
-  filter: drop-shadow(0 4px 6px rgba(10, 10, 10, 0.2));
-  animation: guide-bob 1.6s ease-in-out infinite alternate;
-}
-@keyframes guide-bob {
-  from { transform: translateY(0); }
-  to { transform: translateY(-6px); }
-}
+.fox-tip canvas { width: 48px; height: 48px; flex: none; }
+.fox-tip p { margin: 0; font-size: 0.9rem; }
 
 /* ---------- larger screens ---------- */
 @media (min-width: 640px) {

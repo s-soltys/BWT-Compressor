@@ -5,6 +5,7 @@
 const PALETTE = {
   k: '#0a0a0a',
   o: '#ff7000',
+  d: '#d95f00',
   w: '#ffffff',
   y: '#ffd500',
 };
@@ -49,32 +50,56 @@ export const SPRITES = {
     '........',
   ],
   fox: [
-    '..k......k..',
-    '..kk....kk..',
-    '..ko....ok..',
-    '.kkooooookk.',
-    '.kooooooook.',
-    '.kokkookkok.',
-    '.koowwwwook.',
-    '.koowkkwook.',
-    '.kooowwoook.',
-    '..kkkkkkkk..',
-    '..kk....kk..',
-    '..kkk..kkk..',
+    '......k..........k......',
+    '.....kok........kok.....',
+    '....kodok......kodok....',
+    '...koodook....koodook...',
+    '..kooodoook..kooodoook..',
+    '...kkkkkkkkkkkkkkkkkk...',
+    '..kooooooooooooooooook..',
+    '..kooooooooooooooooook..',
+    '..kooooooooooooooooook..',
+    '..kooowkkoooooowkkoook..',
+    '..koookkkooooookkkoook..',
+    '..koookkkooooookkkoook..',
+    '..kooooooooooooooooook..',
+    '..kooowwwwwkkwwwwwoook..',
+    '..koowwwwwwkkwwwwwwook..',
+    '..koowwwwwwwwwwwwwwook..',
+    '..koowwwwwwkkwwwwwwook..',
+    '..kooowwwwwwwwwwwwoook..',
+    '..kddddddddddddddddddk..',
+    '...kkkkkkkkkkkkkkkkkk...',
+    '........kkkkkkkk........',
+    '.......kooowwoook.......',
+    '.......kooowwoook.......',
+    '.......kkkkddkkkk.......',
   ],
   foxBlink: [
-    '..k......k..',
-    '..kk....kk..',
-    '..ko....ok..',
-    '.kkooooookk.',
-    '.kooooooook.',
-    '.kooooooook.',
-    '.koowwwwook.',
-    '.koowkkwook.',
-    '.kooowwoook.',
-    '..kkkkkkkk..',
-    '..kk....kk..',
-    '..kkk..kkk..',
+    '......k..........k......',
+    '.....kok........kok.....',
+    '....kodok......kodok....',
+    '...koodook....koodook...',
+    '..kooodoook..kooodoook..',
+    '...kkkkkkkkkkkkkkkkkk...',
+    '..kooooooooooooooooook..',
+    '..kooooooooooooooooook..',
+    '..kooooooooooooooooook..',
+    '..kooooooooooooooooook..',
+    '..koookkkooooookkkoook..',
+    '..kooooooooooooooooook..',
+    '..kooooooooooooooooook..',
+    '..kooowwwwwkkwwwwwoook..',
+    '..koowwwwwwkkwwwwwwook..',
+    '..koowwwwwwwwwwwwwwook..',
+    '..koowwwwwwkkwwwwwwook..',
+    '..kooowwwwwwwwwwwwoook..',
+    '..kddddddddddddddddddk..',
+    '...kkkkkkkkkkkkkkkkkk...',
+    '........kkkkkkkk........',
+    '.......kooowwoook.......',
+    '.......kooowwoook.......',
+    '.......kkkkddkkkk.......',
   ],
 };
 
@@ -94,8 +119,17 @@ export function drawSprite(canvas, rows) {
 }
 
 export function initPixels(root = document) {
+  const foxCanvases = [];
   root.querySelectorAll('canvas[data-sprite]').forEach((canvas) => {
     const rows = SPRITES[canvas.dataset.sprite];
-    if (rows) drawSprite(canvas, rows);
+    if (!rows) return;
+    drawSprite(canvas, rows);
+    if (canvas.dataset.sprite === 'fox') foxCanvases.push(canvas);
   });
+  if (!foxCanvases.length) return;
+  setInterval(() => {
+    if (document.hidden) return;
+    foxCanvases.forEach((canvas) => drawSprite(canvas, SPRITES.foxBlink));
+    setTimeout(() => foxCanvases.forEach((canvas) => drawSprite(canvas, SPRITES.fox)), 150);
+  }, 2800);
 }

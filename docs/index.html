@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-  <header id="hero" data-guide="welcome">
+  <header id="hero">
     <div class="hero-overlay">
       <div class="hero-pixels" aria-hidden="true">
         <canvas data-sprite="bot"></canvas>
@@ -31,9 +31,9 @@
   </nav>
 
   <main>
-    <section id="pipeline" data-guide="pipeline">
+    <section id="pipeline">
       <h2>The pipeline</h2>
-      <p class="lede">Every byte travels through four stages. Each one makes the data more compressible for the next.</p>
+      <p class="lede">Four stages, each making the data more compressible.</p>
       <div class="cards">
         <div class="card">
           <canvas data-sprite="bot" aria-hidden="true"></canvas>
@@ -62,9 +62,13 @@
       </div>
     </section>
 
-    <section id="playground" data-guide="playground">
+    <section id="playground">
       <h2>Playground</h2>
-      <p class="lede">Type some text. Every stage below is computed for real by the Rust compressor, compiled to WebAssembly — nothing is simulated except where noted.</p>
+      <p class="lede">Every stage below is computed for real by Rust → WebAssembly.</p>
+      <div class="fox-tip">
+        <canvas data-sprite="fox" aria-hidden="true"></canvas>
+        <p>Hi, I'm Pixel! Type some text and hit <strong>Run pipeline</strong> — nothing is simulated.</p>
+      </div>
 
       <div class="input-row">
         <textarea id="input-text" rows="2" spellcheck="false">banana bandana</textarea>
@@ -79,9 +83,13 @@
           <div id="rle-out" class="chips"></div>
         </article>
 
-        <article class="stage" id="stage-bwt" data-guide="bwt">
+        <article class="stage" id="stage-bwt">
           <h3><span class="step">02</span> Burrows-Wheeler transform — <em>pixel grid</em></h3>
-          <p class="stage-note">Each row is a rotation of the block. Sort the rotations lexicographically and watch the highlighted last column emerge as the BWT output.</p>
+          <p class="stage-note">Each row is a rotation of the block.</p>
+          <div class="fox-tip">
+            <canvas data-sprite="fox" aria-hidden="true"></canvas>
+            <p>Sort the rotations and the <strong>yellow last column</strong> becomes the BWT output.</p>
+          </div>
           <div id="bwt-scene" class="scene-wrap">
             <div id="bwt-grid" class="bwt-grid"></div>
             <div class="scene-controls">
@@ -92,22 +100,18 @@
           <p class="stage-note" id="bwt-summary"></p>
         </article>
 
-        <article class="stage" id="stage-mtf" data-guide="mtf">
+        <article class="stage" id="stage-mtf">
           <h3><span class="step">03</span> Move-to-front</h3>
-          <p class="stage-note">Each byte is replaced by its position in a list that moves every used byte to the front. Clustered bytes → small numbers.</p>
+          <p class="stage-note">Recently seen bytes get tiny codes.</p>
           <div id="mtf-out" class="bars"></div>
         </article>
 
-        <article class="stage" id="stage-arith" data-guide="arith">
+        <article class="stage" id="stage-arith">
           <h3><span class="step">04</span> Adaptive arithmetic coding</h3>
-          <p class="stage-note">Illustration only: the real coding happens in Rust. This canvas mirrors the adaptive model to show the code interval narrowing with every symbol.</p>
-          <canvas id="arith-canvas" width="900" height="220"></canvas>
-          <div class="scene-controls">
-            <button id="arith-btn">Animate interval narrowing</button>
-          </div>
+          <p class="stage-note">Each symbol's share of the code interval becomes the new interval — common symbols get shorter codes.</p>
         </article>
 
-        <article class="stage" id="stage-compress" data-guide="compress">
+        <article class="stage" id="stage-compress">
           <h3>Compress &amp; verify</h3>
           <div class="scene-controls">
             <button id="compress-btn">Compress with Rust</button>
@@ -120,9 +124,13 @@
       </div>
     </section>
 
-    <section id="files" data-guide="files">
+    <section id="files">
       <h2>Your files</h2>
-      <p class="lede">Compress a file entirely in your browser, or decompress a <code>.bwt</code> file produced by this project. Files never leave your device.</p>
+      <p class="lede">Compress or decompress right in your browser — files never leave your device.</p>
+      <div class="fox-tip">
+        <canvas data-sprite="fox" aria-hidden="true"></canvas>
+        <p>Everything happens locally in your browser. Try it with a real file!</p>
+      </div>
       <div class="cards">
         <div class="card">
           <h3>Compress a file</h3>
@@ -139,14 +147,6 @@
       </div>
     </section>
   </main>
-
-  <aside id="guide" class="guide" hidden>
-    <div class="guide-bubble">
-      <p id="guide-text"></p>
-      <button id="guide-close" class="guide-close" aria-label="Dismiss guide">×</button>
-    </div>
-    <canvas id="guide-fox" width="12" height="12" aria-hidden="true"></canvas>
-  </aside>
 
   <footer>
     <p>Built with Rust, WebAssembly and pixel art · Original C++ version preserved on the <code>vibe/legacy-c396fa</code> branch ·
