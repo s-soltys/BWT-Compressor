@@ -68,7 +68,7 @@ export function buildMtfLesson(container, { output } = {}) {
       draw: (d) => {
         const r = row();
         r.append(label('real MTF'));
-        Array.from(output.slice(0, 24)).forEach((v) => r.append(cell(String(v), v <= 1 ? 'repeat' : '')));
+        Array.from(output.slice(0, 24)).forEach((v) => r.append(cell(String(v), v <= 1 ? 'repeat num' : 'num')));
         d.append(r);
       },
     });

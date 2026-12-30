@@ -295,6 +295,7 @@ footer code { background: #262626; color: var(--paper); }
 .cell.active { transform: translateY(-3px); box-shadow: 0 3px 0 var(--orange); }
 .cell.last { background: var(--yellow); font-weight: 700; }
 .cell.dim { opacity: 0.35; }
+.cell.num { width: auto; min-width: 26px; padding: 0 5px; }
 .learn-caption { margin: 0.7rem 0 0; font-size: 0.92rem; min-height: 2.6em; }
 .learn-controls { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.6rem; flex-wrap: wrap; }
 .learn-controls button { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
