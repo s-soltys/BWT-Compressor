@@ -9,28 +9,11 @@ const $ = (id) => document.getElementById(id);
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-let lastBytes = null;
-let lastCompressed = null;
 let lessons = [];
 
 const printable = (b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : '·');
 const previewText = (bytes, max = 60) =>
   Array.from(bytes.slice(0, max), printable).join('') + (bytes.length > max ? '…' : '');
-
-function downloadBlob(blob, name, linkEl) {
-  const url = URL.createObjectURL(blob);
-  if (linkEl) {
-    linkEl.href = url;
-    linkEl.download = name;
-    linkEl.hidden = false;
-  } else {
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-}
 
 // ---------------- hero ----------------
 
@@ -90,12 +73,6 @@ function runPipeline() {
   const text = $('input-text').value;
   const bytes = encoder.encode(text);
   $('stages').hidden = false;
-  lastBytes = bytes;
-  lastCompressed = null;
-  $('verify-btn').disabled = true;
-  $('download-btn').hidden = true;
-  $('compress-out').textContent = '';
-  $('hex-preview').hidden = true;
 
   lessons.forEach((lesson) => lesson.destroy());
   lessons = [];
@@ -128,40 +105,9 @@ function runPipeline() {
   lessons.push(buildArithLesson($('learn-arith'), { output: mtf }));
 }
 
-// ---------------- compress / verify ----------------
-
-function compressText() {
-  lastCompressed = run('compress_pipe', lastBytes);
-  const ratio = lastBytes.length ? (100 * lastCompressed.length / lastBytes.length).toFixed(1) : '0';
-  $('compress-out').className = 'status ok';
-  $('compress-out').textContent =
-    `${lastBytes.length} → ${lastCompressed.length} bytes (${ratio}% of original)`;
-  const hex = Array.from(lastCompressed.slice(0, 48), (b) => b.toString(16).padStart(2, '0')).join(' ');
-  $('hex-preview').textContent = `header + payload preview:\n${hex}${lastCompressed.length > 48 ? ' …' : ''}`;
-  $('hex-preview').hidden = false;
-  downloadBlob(new Blob([lastCompressed]), 'output.bwt', $('download-btn'));
-  $('verify-btn').disabled = false;
-}
-
-function verifyRoundtrip() {
-  try {
-    const restored = run('decompress_pipe', lastCompressed);
-    const same = restored.length === lastBytes.length && restored.every((b, i) => b === lastBytes[i]);
-    $('compress-out').className = same ? 'status ok' : 'status err';
-    $('compress-out').textContent = same
-      ? '✓ Round-trip verified: decompressed output is byte-identical to the input.'
-      : '✗ Mismatch — something went wrong.';
-  } catch (e) {
-    $('compress-out').className = 'status err';
-    $('compress-out').textContent = `Decompression failed: ${e.message}`;
-  }
-}
-
 // ---------------- boot ----------------
 
 $('run-btn').addEventListener('click', runPipeline);
-$('compress-btn').addEventListener('click', compressText);
-$('verify-btn').addEventListener('click', verifyRoundtrip);
 
 loadWasm()
   .then(() => {

@@ -43,7 +43,6 @@ cargo test
 - stage-by-stage visualization of RLE → BWT → MTF → arithmetic coding,
 - real compression/decompression in the browser via the Rust compressor
   compiled to WebAssembly (`docs/wasm/bwt_compressor.wasm`, no JS reimplementation),
-- compress and verify a round trip with typed text — everything runs locally.
 
 The site is mobile-first and fully static. The WASM binary is checked in; to rebuild it:
 
