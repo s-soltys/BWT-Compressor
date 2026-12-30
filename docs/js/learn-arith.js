@@ -86,5 +86,15 @@ export function buildArithLesson(container) {
     draw: (d) => d.append(intervalDiagram(model, lo, hi, null)),
   });
 
+
+  frames.push({
+    caption: 'Decoding mirrors this: start at [0,1), use the bit stream to pick a slice, output that symbol, narrow the interval, and repeat.',
+    draw: (d) => d.append(intervalDiagram(model, 0, 1, { lo: 0.5, hi: 0.8 })),
+  });
+  frames.push({
+    caption: 'After the last symbol, the final narrow interval defines one binary fraction — that fraction IS the compressed data.',
+    draw: (d) => d.append(intervalDiagram(model, lo, hi, null)),
+  });
+
   return createPlayer(container, { frames, interval: 2400 });
 }
