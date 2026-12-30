@@ -37,6 +37,8 @@ cargo test
 <https://s-soltys.github.io/BWT-Compressor/>:
 
 - pixel characters and a fox explainer that guides you through the stages,
+- animated, step-through lessons for every stage (play / back / next) with
+  captions that explain what is happening at each step,
 - a 2D pixel BWT grid that sorts rotations live, with the last column highlighted,
 - stage-by-stage visualization of RLE → BWT → MTF → arithmetic coding,
 - real compression/decompression in the browser via the Rust compressor
