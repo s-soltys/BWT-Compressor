@@ -33,6 +33,16 @@ function intervalDiagram(model, lo, hi, slice) {
     bar.append(s);
   }
   wrap.append(bar);
+  const cum = cumulative(model);
+  const total = cum[cum.length - 1];
+  const readout = document.createElement('div');
+  readout.className = 'learn-note';
+  readout.textContent = `interval [${lo.toFixed(3)}, ${hi.toFixed(3)})` + (slice ? ` → symbol slice [${(lo + (hi - lo) * slice.lo).toFixed(3)}, ${(lo + (hi - lo) * slice.hi).toFixed(3)})` : '');
+  wrap.append(readout);
+  const legend = document.createElement('div');
+  legend.className = 'learn-note';
+  legend.textContent = 'slices: ' + model.map((s, i) => `${s.ch} ${(((cum[i + 1] - cum[i]) / total) * 100).toFixed(0)}%`).join(' · ');
+  wrap.append(legend);
   return wrap;
 }
 
