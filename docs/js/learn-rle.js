@@ -61,24 +61,30 @@ export function buildRleLesson(container, { bytes, rle }) {
   const packets = parsePackets(rle);
   assignSpans(bytes, packets);
   const chars = Array.from(bytes, printable);
+  const MAX_CELLS = 48;
+  const MAX_PACKETS = 8;
+  const shownChars = chars.slice(0, MAX_CELLS);
+  const shownPackets = packets.slice(0, MAX_PACKETS);
+  const truncated = chars.length > MAX_CELLS || packets.length > MAX_PACKETS;
 
   const inputRow = (highlight) => {
     const r = row();
     r.append(label('input'));
-    chars.forEach((ch, i) => {
+    shownChars.forEach((ch, i) => {
       const inSpan = highlight && i >= highlight[0] && i < highlight[1];
       r.append(cell(ch, inSpan ? 'run active' : highlight ? 'dim' : ''));
     });
+    if (chars.length > MAX_CELLS) r.append(label('…'));
     return r;
   };
 
   const frames = [{
-    caption: 'Run-length encoding (RLE) shrinks repeated bytes. Colors: orange = repeat packet, white = literal packet, yellow = the run being read.',
+    caption: `Run-length encoding (RLE) shrinks repeated bytes.${truncated ? ` Showing the first ${MAX_CELLS} bytes and ${MAX_PACKETS} packets.` : ''} Colors: orange = repeat packet, white = literal packet, yellow = the run being read.`,
     draw: (d) => { d.append(inputRow(null)); d.append(legend()); },
   }];
 
   let produced = 0;
-  packets.forEach((p) => {
+  shownPackets.forEach((p) => {
     const isRepeat = p.type === 'repeat';
     produced += isRepeat ? 2 : 1 + p.data.length;
     const text = isRepeat
@@ -142,6 +148,14 @@ export function buildRleLesson(container, { bytes, rle }) {
     },
   });
 
+
+
+  if (truncated) {
+    frames.push({
+      caption: `Lesson truncated for readability: showing the first ${MAX_CELLS} bytes and ${MAX_PACKETS} of ${packets.length} packets. The complete raw output is below.`,
+      draw: (d) => d.append(inputRow(null)),
+    });
+  }
 
   const repeats = packets.filter((p) => p.type === 'repeat').length;
   const saved = bytes.length - rle.length;
