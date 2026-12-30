@@ -70,16 +70,24 @@ function parseSa(bytes) {
 // 2D pixel grid of rotations. Without `order` the rows stay in their original
 // order; with it (rotation_order from Rust, order[rank] = rotation start) the
 // rows are sorted and the last column is highlighted as the BWT output.
-function renderBwtGrid(chars, order, highlightLast = false) {
+// When animate is set, rows glide to their new positions (FLIP technique).
+function renderBwtGrid(chars, order, highlightLast = false, animate = false) {
   const grid = $('bwt-grid');
-  grid.innerHTML = '';
   const n = chars.length;
+  const prevTop = new Map();
+  if (animate) {
+    grid.querySelectorAll('.bwt-row').forEach((row) => {
+      prevTop.set(row.dataset.start, row.getBoundingClientRect().top);
+    });
+  }
+  grid.innerHTML = '';
   const starts = order && order.length === n
     ? order
     : Array.from({ length: n }, (_, i) => i);
   starts.forEach((start, rank) => {
     const row = document.createElement('div');
     row.className = 'bwt-row';
+    row.dataset.start = start;
     const idx = document.createElement('span');
     idx.className = 'bwt-idx';
     idx.textContent = String(rank).padStart(2, '0');
@@ -91,6 +99,21 @@ function renderBwtGrid(chars, order, highlightLast = false) {
       row.appendChild(cell);
     }
     grid.appendChild(row);
+  });
+  if (!animate || !prevTop.size) return;
+  grid.querySelectorAll('.bwt-row').forEach((row) => {
+    const before = prevTop.get(row.dataset.start);
+    if (before === undefined) return;
+    const delta = before - row.getBoundingClientRect().top;
+    if (!delta) return;
+    row.style.transition = 'none';
+    row.style.transform = `translateY(${delta}px)`;
+  });
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.bwt-row').forEach((row) => {
+      row.style.transition = 'transform 600ms cubic-bezier(0.22, 1, 0.36, 1)';
+      row.style.transform = '';
+    });
   });
 }
 
@@ -141,7 +164,7 @@ function runPipeline() {
     renderBwtGrid(chars, null);
     sortBtn.disabled = false;
     sortBtn.onclick = () => {
-      renderBwtGrid(chars, order, true);
+      renderBwtGrid(chars, order, true, true);
       $('bwt-primary').textContent =
         `Last column = BWT output: “${previewText(bwt2d)}” · primary index ${primary2d}`;
       guideSay('sorted');
@@ -190,7 +213,7 @@ function makeIllModel() {
   };
 }
 
-let arithTimer = null;
+let arithAnim = null;
 
 function fitArithCanvas() {
   const canvas = $('arith-canvas');
@@ -198,7 +221,7 @@ function fitArithCanvas() {
   if (!w) return;
   canvas.width = w;
   canvas.height = Math.max(170, Math.round(w * 0.26));
-  if (!arithTimer) drawArithPlaceholder();
+  if (!arithAnim) drawArithPlaceholder();
 }
 
 function drawArithPlaceholder() {
@@ -211,8 +234,10 @@ function drawArithPlaceholder() {
   ctx.fillText('Run the pipeline first.', 16, 40);
 }
 
+// 60fps requestAnimationFrame loop: within each symbol step the highlighted
+// slice eases from the whole code interval down to the symbol's share.
 function animateArithmetic() {
-  if (arithTimer) clearInterval(arithTimer);
+  if (arithAnim) cancelAnimationFrame(arithAnim);
   fitArithCanvas();
   const canvas = $('arith-canvas');
   const ctx = canvas.getContext('2d');
@@ -222,8 +247,13 @@ function animateArithmetic() {
     return;
   }
   const model = makeIllModel();
+  const STEP_MS = 1100;
   let step = 0;
-  arithTimer = setInterval(() => {
+  let stepStart = performance.now();
+
+  const draw = (now) => {
+    const t = Math.min(1, (now - stepStart) / STEP_MS);
+    const e = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
     const s = symbols[step];
     const cum = model.cum();
     const total = cum[0];
@@ -232,7 +262,6 @@ function animateArithmetic() {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
 
-    // current code interval fills the track; the chosen symbol's slice is highlighted
     const x0 = 16;
     const span = W - 32;
     const trackY = Math.round(H * 0.42);
@@ -242,8 +271,12 @@ function animateArithmetic() {
     ctx.strokeStyle = '#0a0a0a';
     ctx.lineWidth = 2;
     ctx.strokeRect(x0, trackY, span, trackH);
-    const a = x0 + span * (cum[s + 1] / total);
-    const b = x0 + span * (cum[s] / total);
+
+    // highlighted slice eases from the full interval to the symbol's share
+    const sliceA = x0 + span * (cum[s + 1] / total);
+    const sliceB = x0 + span * (cum[s] / total);
+    const a = x0 + (sliceA - x0) * e;
+    const b = x0 + span + (sliceB - (x0 + span)) * e;
     ctx.fillStyle = '#ff7000';
     ctx.fillRect(a, trackY, Math.max(2, b - a), trackH);
 
@@ -259,12 +292,20 @@ function animateArithmetic() {
     ctx.font = `${Math.max(10, Math.round(W / 64))}px ui-monospace, monospace`;
     ctx.fillText('orange slice = the symbol’s share → it becomes the whole interval', x0, Math.round(H * 0.92));
 
-    model.update(s);
-    if (++step >= symbols.length) {
-      clearInterval(arithTimer);
-      arithTimer = null;
+    if (t < 1) {
+      arithAnim = requestAnimationFrame(draw);
+      return;
     }
-  }, 750);
+    model.update(s);
+    step += 1;
+    if (step >= symbols.length) {
+      arithAnim = null;
+      return;
+    }
+    stepStart = now;
+    arithAnim = requestAnimationFrame(draw);
+  };
+  arithAnim = requestAnimationFrame(draw);
 }
 
 // ---------------- compress / verify ----------------

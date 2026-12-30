@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-  <header id="hero">
+  <header id="hero" data-guide="welcome">
     <div class="hero-overlay">
       <div class="hero-pixels" aria-hidden="true">
         <canvas data-sprite="bot"></canvas>
@@ -31,7 +31,7 @@
   </nav>
 
   <main>
-    <section id="pipeline">
+    <section id="pipeline" data-guide="pipeline">
       <h2>The pipeline</h2>
       <p class="lede">Every byte travels through four stages. Each one makes the data more compressible for the next.</p>
       <div class="cards">
@@ -62,7 +62,7 @@
       </div>
     </section>
 
-    <section id="playground">
+    <section id="playground" data-guide="playground">
       <h2>Playground</h2>
       <p class="lede">Type some text. Every stage below is computed for real by the Rust compressor, compiled to WebAssembly — nothing is simulated except where noted.</p>
 
@@ -79,7 +79,7 @@
           <div id="rle-out" class="chips"></div>
         </article>
 
-        <article class="stage" id="stage-bwt">
+        <article class="stage" id="stage-bwt" data-guide="bwt">
           <h3><span class="step">02</span> Burrows-Wheeler transform — <em>pixel grid</em></h3>
           <p class="stage-note">Each row is a rotation of the block. Sort the rotations lexicographically and watch the highlighted last column emerge as the BWT output.</p>
           <div id="bwt-scene" class="scene-wrap">
@@ -92,13 +92,13 @@
           <p class="stage-note" id="bwt-summary"></p>
         </article>
 
-        <article class="stage" id="stage-mtf">
+        <article class="stage" id="stage-mtf" data-guide="mtf">
           <h3><span class="step">03</span> Move-to-front</h3>
           <p class="stage-note">Each byte is replaced by its position in a list that moves every used byte to the front. Clustered bytes → small numbers.</p>
           <div id="mtf-out" class="bars"></div>
         </article>
 
-        <article class="stage" id="stage-arith">
+        <article class="stage" id="stage-arith" data-guide="arith">
           <h3><span class="step">04</span> Adaptive arithmetic coding</h3>
           <p class="stage-note">Illustration only: the real coding happens in Rust. This canvas mirrors the adaptive model to show the code interval narrowing with every symbol.</p>
           <canvas id="arith-canvas" width="900" height="220"></canvas>
@@ -107,7 +107,7 @@
           </div>
         </article>
 
-        <article class="stage" id="stage-compress">
+        <article class="stage" id="stage-compress" data-guide="compress">
           <h3>Compress &amp; verify</h3>
           <div class="scene-controls">
             <button id="compress-btn">Compress with Rust</button>
@@ -120,7 +120,7 @@
       </div>
     </section>
 
-    <section id="files">
+    <section id="files" data-guide="files">
       <h2>Your files</h2>
       <p class="lede">Compress a file entirely in your browser, or decompress a <code>.bwt</code> file produced by this project. Files never leave your device.</p>
       <div class="cards">
