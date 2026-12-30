@@ -30,6 +30,15 @@ function assignSpans(bytes, packets) {
   return pos === bytes.length;
 }
 
+function legend() {
+  const r = row();
+  r.append(label('legend'));
+  r.append(cell('abc', 'literal'), label('literal packet'));
+  r.append(cell('3×a', 'repeat'), label('repeat packet'));
+  r.append(cell('run', 'run'), label('bytes being read'));
+  return r;
+}
+
 export function buildRleLesson(container, { bytes, rle }) {
   const packets = parsePackets(rle);
   assignSpans(bytes, packets);
@@ -46,8 +55,8 @@ export function buildRleLesson(container, { bytes, rle }) {
   };
 
   const frames = [{
-    caption: 'Run-length encoding (RLE) shrinks repeated bytes. Watch each packet being read off the input.',
-    draw: (d) => d.append(inputRow(null)),
+    caption: 'Run-length encoding (RLE) shrinks repeated bytes. Colors: orange = repeat packet, white = literal packet, yellow = the run being read.',
+    draw: (d) => { d.append(inputRow(null)); d.append(legend()); },
   }];
 
   packets.forEach((p) => {
@@ -59,6 +68,10 @@ export function buildRleLesson(container, { bytes, rle }) {
       caption: text,
       draw: (d) => {
         d.append(inputRow(p.span));
+        const arrow = row();
+        arrow.append(label(''));
+        arrow.append(label(`↓ read ${p.span[1] - p.span[0]} byte(s)`, 'learn-arrow'));
+        d.append(arrow);
         const pr = row();
         pr.append(label('packet'));
         pr.append(cell(isRepeat ? `${p.count}×${printable(p.char)}` : JSON.stringify(p.data.map(printable).join('')), isRepeat ? 'repeat' : 'literal'));
