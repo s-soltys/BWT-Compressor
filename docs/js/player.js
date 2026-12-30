@@ -13,12 +13,14 @@ export function createPlayer(container, { frames, interval = 2000 }) {
   container.innerHTML = '';
   const diagram = el('div', 'learn-diagram');
   const caption = el('p', 'learn-caption');
+  caption.setAttribute('aria-live', 'polite');
   const controls = el('div', 'learn-controls');
   const progress = el('span', 'learn-progress');
   const prevBtn = el('button', 'secondary', '← Back');
   const playBtn = el('button', '', '▶ Play');
   const nextBtn = el('button', 'secondary', 'Next →');
-  controls.append(prevBtn, playBtn, nextBtn, progress);
+  const endBtn = el('button', 'secondary', '⏭ End');
+  controls.append(prevBtn, playBtn, nextBtn, endBtn, progress);
   container.append(diagram, caption, controls);
 
   let index = 0;
@@ -31,6 +33,9 @@ export function createPlayer(container, { frames, interval = 2000 }) {
     frame.draw(diagram);
     caption.textContent = frame.caption;
     progress.textContent = `${index + 1} / ${frames.length}`;
+    diagram.classList.remove('learn-fade');
+    void diagram.offsetWidth;
+    diagram.classList.add('learn-fade');
   }
 
   function stop() {
@@ -41,10 +46,14 @@ export function createPlayer(container, { frames, interval = 2000 }) {
 
   prevBtn.addEventListener('click', () => { stop(); show(index - 1); });
   nextBtn.addEventListener('click', () => { stop(); show(index + 1); });
+  endBtn.addEventListener('click', () => { stop(); show(frames.length - 1); });
   playBtn.addEventListener('click', () => {
     if (timer) { stop(); return; }
     playBtn.textContent = '⏸ Pause';
-    timer = setInterval(() => show(index + 1), interval);
+    timer = setInterval(() => {
+      if (index >= frames.length - 1) { stop(); return; }
+      show(index + 1);
+    }, interval);
   });
 
   show(0);

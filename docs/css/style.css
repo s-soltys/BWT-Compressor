@@ -280,6 +280,11 @@ footer code { background: #262626; color: var(--paper); }
 
 /* ---------- animated lessons ---------- */
 .learn { margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem; background: var(--paper); }
+.learn-fade { animation: learn-fade 250ms ease; }
+@keyframes learn-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
 .learn-diagram { min-height: 90px; display: flex; flex-direction: column; gap: 0.5rem; justify-content: center; overflow-x: auto; }
 .learn-row { display: flex; gap: 3px; align-items: center; width: max-content; }
 .learn-label { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); margin-right: 0.5rem; min-width: 4.5em; }
