@@ -38,24 +38,28 @@
           <canvas data-sprite="bot" aria-hidden="true"></canvas>
           <span class="step">01</span>
           <h3>Run-length encoding</h3>
+          <a class="card-link" href="#stage-rle">Watch the lesson ↓</a>
           <p>Long runs of identical bytes collapse into a symbol plus a count.</p>
         </div>
         <div class="card">
           <canvas data-sprite="cat" aria-hidden="true"></canvas>
           <span class="step">02</span>
           <h3>Burrows-Wheeler transform</h3>
+          <a class="card-link" href="#stage-bwt">Watch the lesson ↓</a>
           <p>All rotations of the block are sorted lexicographically; the last column clusters similar bytes together.</p>
         </div>
         <div class="card">
           <canvas data-sprite="heart" aria-hidden="true"></canvas>
           <span class="step">03</span>
           <h3>Move-to-front</h3>
+          <a class="card-link" href="#stage-mtf">Watch the lesson ↓</a>
           <p>The clustered bytes become small integers — recently seen bytes get tiny codes.</p>
         </div>
         <div class="card">
           <canvas data-sprite="bot" aria-hidden="true"></canvas>
           <span class="step">04</span>
           <h3>Adaptive arithmetic coding</h3>
+          <a class="card-link" href="#stage-arith">Watch the lesson ↓</a>
           <p>An adaptive model assigns each symbol a probability and codes it at nearly its information-theoretic cost.</p>
         </div>
       </div>
@@ -66,7 +70,7 @@
       <p class="lede">Every stage below is computed for real by Rust → WebAssembly.</p>
       <div class="fox-tip">
         <canvas data-sprite="fox" aria-hidden="true"></canvas>
-        <p>Hi, I'm Pixel! Type some text and hit <strong>Run pipeline</strong> — nothing is simulated.</p>
+        <p>Hi, I'm Pixel! Type some text, hit <strong>Run pipeline</strong>, then press <strong>Play</strong> on each lesson — every step is explained.</p>
       </div>
 
       <div class="input-row">

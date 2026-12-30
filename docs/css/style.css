@@ -140,6 +140,7 @@ h2::before {
 }
 .card h3 { margin-top: 0.4rem; padding-right: 2.5rem; font-size: 1.05rem; }
 .card p { color: var(--muted); font-size: 0.95rem; }
+.card-link { display: inline-block; margin-top: 0.4rem; font-size: 0.85rem; font-weight: 600; }
 .step {
   display: inline-block;
   color: var(--orange-dark);
