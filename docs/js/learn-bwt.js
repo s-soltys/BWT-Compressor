@@ -33,17 +33,19 @@ export function buildBwtLesson(container, { chars, order, primary }) {
     });
   }
 
-  frames.push({
-    caption: 'Now sort all rotations lexicographically (dictionary order).',
-    draw: (d) => {
-      order.forEach((start, rank) => {
-        const r = row();
-        r.append(label(`rank ${rank}`));
-        rotation(chars, start).forEach((ch) => r.append(cell(ch)));
-        d.append(r);
-      });
-    },
-  });
+  for (let rank = 0; rank < n; rank++) {
+    frames.push({
+      caption: `Sort step ${rank + 1}/${n}: the next smallest rotation is “${rotation(chars, order[rank]).join('')}” (starts at index ${order[rank]}).`,
+      draw: (d) => {
+        order.slice(0, rank + 1).forEach((start, r) => {
+          const rowEl = row();
+          rowEl.append(label(`rank ${r}`));
+          rotation(chars, start).forEach((ch) => rowEl.append(cell(ch, r === rank ? 'active' : '')));
+          d.append(rowEl);
+        });
+      },
+    });
+  }
 
   frames.push({
     caption: 'Read down the LAST column: that is the BWT output. Similar bytes now sit next to each other.',
