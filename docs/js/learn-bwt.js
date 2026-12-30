@@ -112,5 +112,5 @@ export function buildBwtLesson(container, { chars, order, primary }) {
     },
   });
 
-  return createPlayer(container, { frames, interval: 1800 });
+  return createPlayer(container, { frames, interval: 1400 });
 }
