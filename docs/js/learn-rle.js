@@ -142,5 +142,20 @@ export function buildRleLesson(container, { bytes, rle }) {
     },
   });
 
+
+  const repeats = packets.filter((p) => p.type === 'repeat').length;
+  const saved = bytes.length - rle.length;
+  frames.push({
+    caption: `${repeats} repeat + ${packets.length - repeats} literal packet(s): ${saved >= 0 ? `${saved} bytes saved (${((saved / bytes.length) * 100).toFixed(0)}%)` : 'no savings yet'}. RLE alone only helps repeated bytes — next, BWT rearranges the block so similar bytes cluster together.`,
+    draw: (d) => {
+      d.append(inputRow(null));
+      const pr = row();
+      pr.append(label('packets'));
+      packets.forEach((p) => pr.append(cell(p.type === 'repeat' ? `${p.count}×${printable(p.char)}` : 'lit', p.type === 'repeat' ? 'repeat' : 'literal')));
+      d.append(pr);
+      d.append(sizeRow(bytes.length, rle.length, bytes.length));
+    },
+  });
+
   return createPlayer(container, { frames, interval: 2200 });
 }
