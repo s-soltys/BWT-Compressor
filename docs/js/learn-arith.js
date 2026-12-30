@@ -1,6 +1,6 @@
 // Arithmetic coding lesson: a worked illustration of the code interval
 // narrowing to each symbol's share as the adaptive model learns.
-import { createPlayer, label } from './player.js';
+import { createPlayer, cell, row, label } from './player.js';
 
 const SYMBOLS = [
   { ch: 'A', freq: 5 },
@@ -43,10 +43,14 @@ function intervalDiagram(model, lo, hi, slice) {
   legend.className = 'learn-note';
   legend.textContent = 'slices: ' + model.map((s, i) => `${s.ch} ${(((cum[i + 1] - cum[i]) / total) * 100).toFixed(0)}%`).join(' · ');
   wrap.append(legend);
+  const table = document.createElement('div');
+  table.className = 'learn-note';
+  table.textContent = 'model: ' + model.map((s) => `${s.ch}:${s.freq}`).join('  ');
+  wrap.append(table);
   return wrap;
 }
 
-export function buildArithLesson(container) {
+export function buildArithLesson(container, { output } = {}) {
   const model = SYMBOLS.map((s) => ({ ...s }));
   let lo = 0;
   let hi = 1;
@@ -95,6 +99,19 @@ export function buildArithLesson(container) {
     caption: 'After the last symbol, the final narrow interval defines one binary fraction — that fraction IS the compressed data.',
     draw: (d) => d.append(intervalDiagram(model, lo, hi, null)),
   });
+
+
+  if (output && output.length) {
+    frames.push({
+      caption: 'On your real data the adaptive model sees the actual MTF sequence below. Frequent small indices get tiny slices, so they cost fewer bits.',
+      draw: (d) => {
+        const r = row();
+        r.append(label('real MTF'));
+        Array.from(output.slice(0, 24)).forEach((v) => r.append(cell(String(v), v <= 1 ? 'repeat' : '')));
+        d.append(r);
+      },
+    });
+  }
 
   return createPlayer(container, { frames, interval: 2400 });
 }
