@@ -39,6 +39,24 @@ function legend() {
   return r;
 }
 
+
+function sizeBar(value, max, color) {
+  const track = document.createElement('div');
+  track.style.cssText = 'background:var(--cream);border:1px solid var(--ink);height:14px;width:120px;display:inline-block;';
+  const fill = document.createElement('div');
+  fill.style.cssText = `background:${color};height:100%;width:${Math.min(100, (value / max) * 100)}%;transition:width 400ms ease;`;
+  track.append(fill);
+  return track;
+}
+
+function sizeRow(consumed, produced, total) {
+  const r = row();
+  r.append(label('size so far'));
+  r.append(sizeBar(consumed, total, '#0a0a0a'), label(`${consumed} B input`));
+  r.append(sizeBar(produced, total, '#ff7000'), label(`${produced} B RLE`));
+  return r;
+}
+
 export function buildRleLesson(container, { bytes, rle }) {
   const packets = parsePackets(rle);
   assignSpans(bytes, packets);
@@ -59,8 +77,10 @@ export function buildRleLesson(container, { bytes, rle }) {
     draw: (d) => { d.append(inputRow(null)); d.append(legend()); },
   }];
 
+  let produced = 0;
   packets.forEach((p) => {
     const isRepeat = p.type === 'repeat';
+    produced += isRepeat ? 2 : 1 + p.data.length;
     const text = isRepeat
       ? `Repeat packet: ${p.count}× “${printable(p.char)}” → stored as count + byte (2 bytes).`
       : `Literal packet: ${p.data.length} raw byte(s) copied as-is: ${JSON.stringify(p.data.map(printable).join(''))}.`;
@@ -76,6 +96,7 @@ export function buildRleLesson(container, { bytes, rle }) {
         pr.append(label('packet'));
         pr.append(cell(isRepeat ? `${p.count}×${printable(p.char)}` : JSON.stringify(p.data.map(printable).join('')), isRepeat ? 'repeat' : 'literal'));
         d.append(pr);
+        d.append(sizeRow(p.span[1], produced, bytes.length));
       },
     });
   });
@@ -88,6 +109,7 @@ export function buildRleLesson(container, { bytes, rle }) {
       pr.append(label('packets'));
       packets.forEach((p) => pr.append(cell(p.type === 'repeat' ? `${p.count}×${printable(p.char)}` : 'lit', p.type === 'repeat' ? 'repeat' : 'literal')));
       d.append(pr);
+      d.append(sizeRow(bytes.length, rle.length, bytes.length));
     },
   });
 
