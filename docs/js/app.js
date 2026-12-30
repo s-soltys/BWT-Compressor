@@ -206,54 +206,13 @@ function verifyRoundtrip() {
   }
 }
 
-// ---------------- files ----------------
-
-$('file-input').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file || !wasmReady()) return;
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  try {
-    const compressed = run('compress_pipe', bytes);
-    const ratio = bytes.length ? (100 * compressed.length / bytes.length).toFixed(1) : '0';
-    $('file-compress-out').className = 'status ok';
-    $('file-compress-out').textContent =
-      `${file.name}: ${bytes.length} → ${compressed.length} bytes (${ratio}%)`;
-    downloadBlob(new Blob([compressed]), file.name + '.bwt', $('file-download-btn'));
-  } catch (err) {
-    $('file-compress-out').className = 'status err';
-    $('file-compress-out').textContent = err.message;
-  }
-});
-
-$('bwt-input').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file || !wasmReady()) return;
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  try {
-    const restored = run('decompress_pipe', bytes);
-    $('file-decompress-out').className = 'status ok';
-    $('file-decompress-out').textContent =
-      `${file.name}: decompressed to ${restored.length} bytes`;
-    const name = file.name.replace(/\.bwt$/, '') || 'restored.bin';
-    downloadBlob(new Blob([restored]), name, $('bwt-download-btn'));
-  } catch (err) {
-    $('file-decompress-out').className = 'status err';
-    $('file-decompress-out').textContent = `Not a valid .bwt file: ${err.message}`;
-  }
-});
-
 // ---------------- boot ----------------
 
 $('run-btn').addEventListener('click', runPipeline);
 $('compress-btn').addEventListener('click', compressText);
 $('verify-btn').addEventListener('click', verifyRoundtrip);
 
-function wasmReady() {
-  return $('wasm-status').dataset.ready === '1';
-}
-
-loadWasm()
-  .then(() => {
+loadWasm()  .then(() => {
     $('wasm-status').textContent = 'Rust → WebAssembly ready. Type some text and run the pipeline.';
     $('wasm-status').dataset.ready = '1';
     $('run-btn').disabled = false;
