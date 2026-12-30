@@ -41,8 +41,12 @@ export function buildMtfLesson(container) {
       draw: (d) => {
         const r = row();
         r.append(label('list'));
-        list.forEach((s, i) => r.append(cell(`${i}:${s}`, i === 0 ? 'run' : '')));
+        list.forEach((s, i) => r.append(cell(`${i}:${s}`, i === 0 ? 'run active' : '')));
         d.append(r);
+        const note = row();
+        note.append(label('moved'));
+        note.append(label(`“${symbol}” jumped from index ${index} to the front`, 'learn-arrow'));
+        d.append(note);
       },
     });
   });
