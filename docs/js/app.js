@@ -1,11 +1,11 @@
 import { loadWasm, run, bwtPrimary } from './wasm.js';
-import { HeroRing, BwtScene } from './scene3d.js';
+import { initPixels } from './pixel.js';
+import { initGuide, guideSay } from './guide.js';
 
 const $ = (id) => document.getElementById(id);
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-let bwtScene = null;
 let lastBytes = null;
 let lastCompressed = null;
 let lastMtf = null;
@@ -31,7 +31,7 @@ function downloadBlob(blob, name, linkEl) {
 
 // ---------------- hero ----------------
 
-new HeroRing($('hero-canvas'), 'Burrows-Wheeler · transform · compress · decompress · ');
+initPixels();
 
 // ---------------- pipeline ----------------
 
@@ -65,6 +65,33 @@ function parseSa(bytes) {
     out.push(new DataView(bytes.buffer, bytes.byteOffset + i, 4).getUint32(0, true));
   }
   return out;
+}
+
+// 2D pixel grid of rotations. Without `order` the rows stay in their original
+// order; with it (rotation_order from Rust, order[rank] = rotation start) the
+// rows are sorted and the last column is highlighted as the BWT output.
+function renderBwtGrid(chars, order, highlightLast = false) {
+  const grid = $('bwt-grid');
+  grid.innerHTML = '';
+  const n = chars.length;
+  const starts = order && order.length === n
+    ? order
+    : Array.from({ length: n }, (_, i) => i);
+  starts.forEach((start, rank) => {
+    const row = document.createElement('div');
+    row.className = 'bwt-row';
+    const idx = document.createElement('span');
+    idx.className = 'bwt-idx';
+    idx.textContent = String(rank).padStart(2, '0');
+    row.appendChild(idx);
+    for (let k = 0; k < n; k++) {
+      const cell = document.createElement('span');
+      cell.className = 'bwt-cell' + (highlightLast && k === n - 1 ? ' last' : '');
+      cell.textContent = chars[(start + k) % n];
+      row.appendChild(cell);
+    }
+    grid.appendChild(row);
+  });
 }
 
 function renderMtf(bytes) {
@@ -103,32 +130,33 @@ function runPipeline() {
     `BWT of the full RLE block: ${rle.length} bytes, primary index ${primaryFull}. ` +
     `Last column preview: “${previewText(bwtFull)}”`;
 
-  // 3D view: at most 12 rotations so the matrix stays readable
-  if (bwtScene) { bwtScene.dispose(); bwtScene = null; }
+  // 2D pixel view: at most 12 rotations so the grid stays readable
   const trunc = rle.slice(0, 12);
   const sortBtn = $('sort-btn');
   if (trunc.length >= 2) {
     const chars = Array.from(trunc, printable);
     const order = parseSa(run('stage_sa', trunc));
-    const bwt3d = run('stage_bwt', trunc);
-    const primary3d = bwtPrimary();
-    bwtScene = new BwtScene($('bwt-canvas'), chars, order);
+    const bwt2d = run('stage_bwt', trunc);
+    const primary2d = bwtPrimary();
+    renderBwtGrid(chars, null);
     sortBtn.disabled = false;
-    sortBtn.onclick = async () => {
-      sortBtn.disabled = true;
-      await bwtScene.sort();
+    sortBtn.onclick = () => {
+      renderBwtGrid(chars, order, true);
       $('bwt-primary').textContent =
-        `Last column = BWT output: “${previewText(bwt3d)}” · primary index ${primary3d}`;
+        `Last column = BWT output: “${previewText(bwt2d)}” · primary index ${primary2d}`;
+      guideSay('sorted');
     };
-    $('bwt-primary').textContent = `${trunc.length} rotations · drag to orbit · then sort`;
+    $('bwt-primary').textContent = `${trunc.length} rotations · then sort`;
   } else {
     sortBtn.disabled = true;
-    $('bwt-primary').textContent = 'Need at least 2 bytes for the 3D view.';
+    $('bwt-grid').innerHTML = '';
+    $('bwt-primary').textContent = 'Need at least 2 bytes for the grid view.';
   }
 
   const mtf = run('stage_mtf', bwtFull);
   lastMtf = mtf;
   renderMtf(mtf);
+  guideSay('run');
 }
 
 // ---------------- arithmetic illustration ----------------
@@ -164,14 +192,33 @@ function makeIllModel() {
 
 let arithTimer = null;
 
+function fitArithCanvas() {
+  const canvas = $('arith-canvas');
+  const w = canvas.parentElement.clientWidth;
+  if (!w) return;
+  canvas.width = w;
+  canvas.height = Math.max(170, Math.round(w * 0.26));
+  if (!arithTimer) drawArithPlaceholder();
+}
+
+function drawArithPlaceholder() {
+  const canvas = $('arith-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0a0a0a';
+  ctx.font = `${Math.max(12, Math.round(canvas.width / 40))}px ui-monospace, monospace`;
+  ctx.fillText('Run the pipeline first.', 16, 40);
+}
+
 function animateArithmetic() {
   if (arithTimer) clearInterval(arithTimer);
+  fitArithCanvas();
   const canvas = $('arith-canvas');
   const ctx = canvas.getContext('2d');
   const symbols = Array.from((lastMtf || new Uint8Array(0)).slice(0, 24));
   if (!symbols.length) {
-    ctx.fillStyle = '#8b98ad';
-    ctx.fillText('Run the pipeline first.', 20, 40);
+    drawArithPlaceholder();
     return;
   }
   const model = makeIllModel();
@@ -182,34 +229,41 @@ function animateArithmetic() {
     const total = cum[0];
     const W = canvas.width;
     const H = canvas.height;
-    ctx.fillStyle = '#070b14';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
 
     // current code interval fills the track; the chosen symbol's slice is highlighted
-    const x0 = 30;
-    const x1 = W - 30;
-    const span = x1 - x0;
-    ctx.fillStyle = '#1a2338';
-    ctx.fillRect(x0, 90, span, 60);
+    const x0 = 16;
+    const span = W - 32;
+    const trackY = Math.round(H * 0.42);
+    const trackH = Math.round(H * 0.32);
+    ctx.fillStyle = '#fff3e6';
+    ctx.fillRect(x0, trackY, span, trackH);
+    ctx.strokeStyle = '#0a0a0a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x0, trackY, span, trackH);
     const a = x0 + span * (cum[s + 1] / total);
     const b = x0 + span * (cum[s] / total);
-    ctx.fillStyle = '#4cc9f0';
-    ctx.fillRect(a, 90, Math.max(1.5, b - a), 60);
+    ctx.fillStyle = '#ff7000';
+    ctx.fillRect(a, trackY, Math.max(2, b - a), trackH);
 
     const p = model.freq(s) / total;
     const bits = -Math.log2(p);
-    ctx.fillStyle = '#e6ecf5';
-    ctx.font = '20px system-ui, sans-serif';
+    ctx.fillStyle = '#0a0a0a';
+    ctx.font = `${Math.max(12, Math.round(W / 48))}px ui-monospace, monospace`;
     ctx.fillText(
-      `step ${step + 1}/${symbols.length} · symbol '${printable(s)}' (code ${s}) · p = ${p.toFixed(4)} · ≈ ${bits.toFixed(2)} bits`,
-      x0, 50
+      `step ${step + 1}/${symbols.length} · '${printable(s)}' (code ${s}) · p = ${p.toFixed(4)} · ≈ ${bits.toFixed(2)} bits`,
+      x0, Math.round(H * 0.24)
     );
-    ctx.fillStyle = '#8b98ad';
-    ctx.font = '14px system-ui, sans-serif';
-    ctx.fillText('the highlighted slice is the symbol’s share of the current code interval — it then becomes the whole interval (zoom)', x0, 190);
+    ctx.fillStyle = '#555555';
+    ctx.font = `${Math.max(10, Math.round(W / 64))}px ui-monospace, monospace`;
+    ctx.fillText('orange slice = the symbol’s share → it becomes the whole interval', x0, Math.round(H * 0.92));
 
     model.update(s);
-    if (++step >= symbols.length) clearInterval(arithTimer);
+    if (++step >= symbols.length) {
+      clearInterval(arithTimer);
+      arithTimer = null;
+    }
   }, 750);
 }
 
@@ -226,6 +280,7 @@ function compressText() {
   $('hex-preview').hidden = false;
   downloadBlob(new Blob([lastCompressed]), 'output.bwt', $('download-btn'));
   $('verify-btn').disabled = false;
+  guideSay('compressed');
 }
 
 function verifyRoundtrip() {
@@ -236,6 +291,7 @@ function verifyRoundtrip() {
     $('compress-out').textContent = same
       ? '✓ Round-trip verified: decompressed output is byte-identical to the input.'
       : '✗ Mismatch — something went wrong.';
+    if (same) guideSay('verified');
   } catch (e) {
     $('compress-out').className = 'status err';
     $('compress-out').textContent = `Decompression failed: ${e.message}`;
@@ -284,6 +340,10 @@ $('run-btn').addEventListener('click', runPipeline);
 $('compress-btn').addEventListener('click', compressText);
 $('verify-btn').addEventListener('click', verifyRoundtrip);
 $('arith-btn').addEventListener('click', animateArithmetic);
+
+fitArithCanvas();
+window.addEventListener('resize', fitArithCanvas);
+initGuide();
 
 function wasmReady() {
   return $('wasm-status').dataset.ready === '1';
