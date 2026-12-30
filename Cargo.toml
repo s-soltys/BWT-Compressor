@@ -1,0 +1,17 @@
+[package]
+name = "bwt-compressor"
+version = "0.2.0"
+edition = "2021"
+description = "File compressor based on the Burrows-Wheeler transform: RLE, BWT, MTF and adaptive arithmetic coding"
+license = "MIT"
+
+[lib]
+name = "bwt_compressor"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "bwt"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
