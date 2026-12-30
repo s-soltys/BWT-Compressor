@@ -113,5 +113,34 @@ export function buildRleLesson(container, { bytes, rle }) {
     },
   });
 
+
+  frames.push({
+    caption: 'Edge case: if nothing repeats, RLE adds packet headers and can make data LARGER — later stages exist to fix that.',
+    draw: (d) => {
+      const r = row();
+      r.append(label('example'));
+      'abc'.split('').forEach((ch) => r.append(cell(ch)));
+      d.append(r);
+      const p = row();
+      p.append(label('RLE'));
+      p.append(cell('“abc” + header', 'literal'));
+      d.append(p);
+    },
+  });
+  frames.push({
+    caption: 'Edge case: a long run collapses beautifully — 130 identical bytes become just 2 bytes (count + byte). Max repeat run is 130.',
+    draw: (d) => {
+      const r = row();
+      r.append(label('input'));
+      for (let i = 0; i < 16; i++) r.append(cell('a', 'run'));
+      r.append(label('… 130 total'));
+      d.append(r);
+      const p = row();
+      p.append(label('RLE'));
+      p.append(cell('130×a', 'repeat'));
+      d.append(p);
+    },
+  });
+
   return createPlayer(container, { frames, interval: 2200 });
 }
