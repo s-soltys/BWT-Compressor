@@ -69,6 +69,17 @@ this project, unchanged from the pre-Rust version: all `.cpp`/`.h` sources
 `LICENSE`, and `.gitignore`. It is kept for reference only — the Rust
 implementation in `src/` is the maintained version.
 
+
+## Demo JS tests
+
+The animated lessons and the WASM interface have Node test suites (no browser needed):
+
+```sh
+node --test tests/demo/*.test.mjs
+```
+
+CI runs them in the `Demo JS tests` job.
+
 ## CI
 
 `.github/workflows/ci.yml` runs `cargo test` on Linux, Windows and macOS,
