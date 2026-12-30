@@ -1,0 +1,78 @@
+// Arithmetic coding lesson: a worked illustration of the code interval
+// narrowing to each symbol's share as the adaptive model learns.
+import { createPlayer, label } from './player.js';
+
+const SYMBOLS = [
+  { ch: 'A', freq: 5 },
+  { ch: 'B', freq: 3 },
+  { ch: 'C', freq: 2 },
+];
+const SEQUENCE = ['A', 'B', 'A', 'C'];
+
+function cumulative(model) {
+  const cum = [0];
+  for (const s of model) cum.push(cum[cum.length - 1] + s.freq);
+  return cum;
+}
+
+function intervalDiagram(model, lo, hi, slice) {
+  const wrap = document.createElement('div');
+  wrap.append(label('interval'));
+  const bar = document.createElement('div');
+  bar.className = 'interval';
+  const view = document.createElement('div');
+  view.className = 'interval-view';
+  view.style.left = `${lo * 100}%`;
+  view.style.width = `${(hi - lo) * 100}%`;
+  bar.append(view);
+  if (slice) {
+    const s = document.createElement('div');
+    s.className = 'interval-slice';
+    s.style.left = `${(lo + (hi - lo) * slice.lo) * 100}%`;
+    s.style.width = `${(hi - lo) * (slice.hi - slice.lo) * 100}%`;
+    bar.append(s);
+  }
+  wrap.append(bar);
+  return wrap;
+}
+
+export function buildArithLesson(container) {
+  const model = SYMBOLS.map((s) => ({ ...s }));
+  let lo = 0;
+  let hi = 1;
+  const frames = [{
+    caption: 'Illustration: arithmetic coding keeps a code interval between 0 and 1. Each symbol owns a slice proportional to its frequency.',
+    draw: (d) => d.append(intervalDiagram(model, lo, hi, null)),
+  }];
+
+  SEQUENCE.forEach((ch) => {
+    const cum = cumulative(model);
+    const total = cum[cum.length - 1];
+    const i = model.findIndex((s) => s.ch === ch);
+    const shareLo = cum[i] / total;
+    const shareHi = cum[i + 1] / total;
+    const p = model[i].freq / total;
+    const bits = -Math.log2(p);
+    const slice = { lo: shareLo, hi: shareHi };
+    frames.push({
+      caption: `Symbol “${ch}” owns slice ${shareLo.toFixed(2)}–${shareHi.toFixed(2)} of the interval (p = ${p.toFixed(2)} ≈ ${bits.toFixed(2)} bits). Narrow the interval to that slice.`,
+      draw: (d) => d.append(intervalDiagram(model, lo, hi, slice)),
+    });
+    const oldLo = lo;
+    const oldHi = hi;
+    lo = oldLo + (oldHi - oldLo) * shareLo;
+    hi = oldLo + (oldHi - oldLo) * shareHi;
+    model[i].freq += 1;
+    frames.push({
+      caption: `Interval narrowed to [${lo.toFixed(3)}, ${hi.toFixed(3)}]. The model adapts: “${ch}” becomes more likely, so next time it gets a smaller slice.`,
+      draw: (d) => d.append(intervalDiagram(model, lo, hi, null)),
+    });
+  });
+
+  frames.push({
+    caption: 'Rare symbols force the interval to shrink slowly (more bits); common symbols shrink it fast (few bits). That is compression.',
+    draw: (d) => d.append(intervalDiagram(model, lo, hi, null)),
+  });
+
+  return createPlayer(container, { frames, interval: 2400 });
+}

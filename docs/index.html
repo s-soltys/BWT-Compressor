@@ -78,35 +78,27 @@
       <div id="stages" hidden>
         <article class="stage" id="stage-rle">
           <h3><span class="step">01</span> Run-length encoding</h3>
+          <div class="learn" id="learn-rle"></div>
           <p class="stage-note" id="rle-summary"></p>
           <div id="rle-out" class="chips"></div>
         </article>
 
         <article class="stage" id="stage-bwt">
-          <h3><span class="step">02</span> Burrows-Wheeler transform — <em>pixel grid</em></h3>
-          <p class="stage-note">Each row is a rotation of the block.</p>
-          <div class="fox-tip">
-            <canvas data-sprite="fox" aria-hidden="true"></canvas>
-            <p>Sort the rotations and the <strong>yellow last column</strong> becomes the BWT output.</p>
-          </div>
-          <div id="bwt-scene" class="scene-wrap">
-            <div id="bwt-grid" class="bwt-grid"></div>
-            <div class="scene-controls">
-              <button id="sort-btn" disabled>Sort rotations</button>
-              <span id="bwt-primary" class="status"></span>
-            </div>
-          </div>
+          <h3><span class="step">02</span> Burrows-Wheeler transform</h3>
+          <div class="learn" id="learn-bwt"></div>
           <p class="stage-note" id="bwt-summary"></p>
         </article>
 
         <article class="stage" id="stage-mtf">
           <h3><span class="step">03</span> Move-to-front</h3>
+          <div class="learn" id="learn-mtf"></div>
           <p class="stage-note">Recently seen bytes get tiny codes.</p>
           <div id="mtf-out" class="bars"></div>
         </article>
 
         <article class="stage" id="stage-arith">
           <h3><span class="step">04</span> Adaptive arithmetic coding</h3>
+          <div class="learn" id="learn-arith"></div>
           <p class="stage-note">Each symbol's share of the code interval becomes the new interval — common symbols get shorter codes.</p>
         </article>
 

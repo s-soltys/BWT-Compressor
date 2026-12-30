@@ -1,0 +1,60 @@
+// MTF lesson: a small worked example showing the list, the current symbol's
+// index, and the move-to-front update after every symbol.
+import { createPlayer, cell, row, label } from './player.js';
+
+const ALPHABET = ['A', 'B', 'C', 'D'];
+const SEQUENCE = ['B', 'A', 'B', 'D', 'A', 'B'];
+
+export function buildMtfLesson(container) {
+  let list = [...ALPHABET];
+  const outputs = [];
+  const frames = [{
+    caption: 'Worked example: move-to-front keeps a list of symbols. Each input symbol is replaced by its current index in the list.',
+    draw: (d) => {
+      const r = row();
+      r.append(label('list'));
+      list.forEach((s, i) => r.append(cell(`${i}:${s}`)));
+      d.append(r);
+    },
+  }];
+
+  SEQUENCE.forEach((symbol) => {
+    const index = list.indexOf(symbol);
+    outputs.push(index);
+    frames.push({
+      caption: `Read “${symbol}”: it sits at index ${index} → output ${index}. Now move “${symbol}” to the front.`,
+      draw: (d) => {
+        const r = row();
+        r.append(label('list'));
+        list.forEach((s, i) => r.append(cell(`${i}:${s}`, i === index ? 'active' : '')));
+        d.append(r);
+        const out = row();
+        out.append(label('output'));
+        out.append(cell(String(index), 'repeat'));
+        d.append(out);
+      },
+    });
+    list = [symbol, ...list.filter((s) => s !== symbol)];
+    frames.push({
+      caption: `List updated: “${symbol}” is now at the front, so next time it costs index 0.`,
+      draw: (d) => {
+        const r = row();
+        r.append(label('list'));
+        list.forEach((s, i) => r.append(cell(`${i}:${s}`, i === 0 ? 'run' : '')));
+        d.append(r);
+      },
+    });
+  });
+
+  frames.push({
+    caption: `Output so far: ${outputs.join(', ')}. Because BWT clustered similar bytes, MTF yields many small numbers — and small numbers compress better.`,
+    draw: (d) => {
+      const r = row();
+      r.append(label('output'));
+      outputs.forEach((v) => r.append(cell(String(v), v <= 1 ? 'repeat' : '')));
+      d.append(r);
+    },
+  });
+
+  return createPlayer(container, { frames, interval: 2000 });
+}

@@ -1,5 +1,9 @@
 import { loadWasm, run, bwtPrimary } from './wasm.js';
 import { initPixels } from './pixel.js';
+import { buildRleLesson } from './learn-rle.js';
+import { buildBwtLesson } from './learn-bwt.js';
+import { buildMtfLesson } from './learn-mtf.js';
+import { buildArithLesson } from './learn-arith.js';
 
 const $ = (id) => document.getElementById(id);
 const encoder = new TextEncoder();
@@ -7,6 +11,7 @@ const decoder = new TextDecoder();
 
 let lastBytes = null;
 let lastCompressed = null;
+let lessons = [];
 
 const printable = (b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : '·');
 const previewText = (bytes, max = 60) =>
@@ -65,56 +70,6 @@ function parseSa(bytes) {
   return out;
 }
 
-// 2D pixel grid of rotations. Without `order` the rows stay in their original
-// order; with it (rotation_order from Rust, order[rank] = rotation start) the
-// rows are sorted and the last column is highlighted as the BWT output.
-// When animate is set, rows glide to their new positions (FLIP technique).
-function renderBwtGrid(chars, order, highlightLast = false, animate = false) {
-  const grid = $('bwt-grid');
-  const n = chars.length;
-  const prevTop = new Map();
-  if (animate) {
-    grid.querySelectorAll('.bwt-row').forEach((row) => {
-      prevTop.set(row.dataset.start, row.getBoundingClientRect().top);
-    });
-  }
-  grid.innerHTML = '';
-  const starts = order && order.length === n
-    ? order
-    : Array.from({ length: n }, (_, i) => i);
-  starts.forEach((start, rank) => {
-    const row = document.createElement('div');
-    row.className = 'bwt-row';
-    row.dataset.start = start;
-    const idx = document.createElement('span');
-    idx.className = 'bwt-idx';
-    idx.textContent = String(rank).padStart(2, '0');
-    row.appendChild(idx);
-    for (let k = 0; k < n; k++) {
-      const cell = document.createElement('span');
-      cell.className = 'bwt-cell' + (highlightLast && k === n - 1 ? ' last' : '');
-      cell.textContent = chars[(start + k) % n];
-      row.appendChild(cell);
-    }
-    grid.appendChild(row);
-  });
-  if (!animate || !prevTop.size) return;
-  grid.querySelectorAll('.bwt-row').forEach((row) => {
-    const before = prevTop.get(row.dataset.start);
-    if (before === undefined) return;
-    const delta = before - row.getBoundingClientRect().top;
-    if (!delta) return;
-    row.style.transition = 'none';
-    row.style.transform = `translateY(${delta}px)`;
-  });
-  requestAnimationFrame(() => {
-    grid.querySelectorAll('.bwt-row').forEach((row) => {
-      row.style.transition = 'transform 600ms cubic-bezier(0.22, 1, 0.36, 1)';
-      row.style.transform = '';
-    });
-  });
-}
-
 function renderMtf(bytes) {
   const bars = $('mtf-out');
   bars.innerHTML = '';
@@ -142,8 +97,12 @@ function runPipeline() {
   $('compress-out').textContent = '';
   $('hex-preview').hidden = true;
 
+  lessons.forEach((lesson) => lesson.destroy());
+  lessons = [];
+
   const rle = run('stage_rle', bytes);
   renderRle(rle, bytes.length);
+  lessons.push(buildRleLesson($('learn-rle'), { bytes, rle }));
 
   const bwtFull = run('stage_bwt', rle);
   const primaryFull = bwtPrimary();
@@ -151,30 +110,22 @@ function runPipeline() {
     `BWT of the full RLE block: ${rle.length} bytes, primary index ${primaryFull}. ` +
     `Last column preview: “${previewText(bwtFull)}”`;
 
-  // 2D pixel view: at most 12 rotations so the grid stays readable
+  // rotation lesson uses a small block so the grid stays readable
   const trunc = rle.slice(0, 12);
-  const sortBtn = $('sort-btn');
   if (trunc.length >= 2) {
     const chars = Array.from(trunc, printable);
     const order = parseSa(run('stage_sa', trunc));
-    const bwt2d = run('stage_bwt', trunc);
-    const primary2d = bwtPrimary();
-    renderBwtGrid(chars, null);
-    sortBtn.disabled = false;
-    sortBtn.onclick = () => {
-      renderBwtGrid(chars, order, true, true);
-      $('bwt-primary').textContent =
-        `Last column = BWT output: “${previewText(bwt2d)}” · primary index ${primary2d}`;
-    };
-    $('bwt-primary').textContent = `${trunc.length} rotations · then sort`;
+    run('stage_bwt', trunc);
+    const primary = bwtPrimary();
+    lessons.push(buildBwtLesson($('learn-bwt'), { chars, order, primary }));
   } else {
-    sortBtn.disabled = true;
-    $('bwt-grid').innerHTML = '';
-    $('bwt-primary').textContent = 'Need at least 2 bytes for the grid view.';
+    $('learn-bwt').innerHTML = '<p class="learn-note">Need at least 2 bytes for the rotation lesson.</p>';
   }
 
   const mtf = run('stage_mtf', bwtFull);
   renderMtf(mtf);
+  lessons.push(buildMtfLesson($('learn-mtf'), { input: bwtFull, output: mtf }));
+  lessons.push(buildArithLesson($('learn-arith'), { output: mtf }));
 }
 
 // ---------------- compress / verify ----------------
@@ -212,7 +163,8 @@ $('run-btn').addEventListener('click', runPipeline);
 $('compress-btn').addEventListener('click', compressText);
 $('verify-btn').addEventListener('click', verifyRoundtrip);
 
-loadWasm()  .then(() => {
+loadWasm()
+  .then(() => {
     $('wasm-status').textContent = 'Rust → WebAssembly ready. Type some text and run the pipeline.';
     $('wasm-status').dataset.ready = '1';
     $('run-btn').disabled = false;
