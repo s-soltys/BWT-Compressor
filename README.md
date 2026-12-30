@@ -1,7 +1,7 @@
 # BWT-Compressor
 
 A file compressor based on the **Burrows-Wheeler transform**, now in Rust.
-The original C++ implementation is preserved unchanged on the `vibe/legacy-c396fa` branch.
+The original C++ implementation is preserved unchanged in the [`legacy/`](legacy/) folder — see [Legacy C++ version](#legacy-c-version).
 
 ## The pipeline
 
@@ -33,15 +33,17 @@ cargo test
 
 ## Browser demo (GitHub Pages)
 
-`docs/` is a self-contained interactive site:
+`docs/` is a self-contained interactive **pixel-art** site, live at
+<https://s-soltys.github.io/BWT-Compressor/>:
 
-- a 3D ring and a 3D BWT matrix that sorts rotations live (Three.js),
+- pixel characters and a fox explainer that guides you through the stages,
+- a 2D pixel BWT grid that sorts rotations live, with the last column highlighted,
 - stage-by-stage visualization of RLE → BWT → MTF → arithmetic coding,
 - real compression/decompression in the browser via the Rust compressor
   compiled to WebAssembly (`docs/wasm/bwt_compressor.wasm`, no JS reimplementation),
 - in-browser file compress/decompress — files never leave your device.
 
-The WASM binary is checked in so the site is plain static files. To rebuild it:
+The site is mobile-first and fully static. The WASM binary is checked in; to rebuild it:
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -51,11 +53,19 @@ cp target/wasm32-unknown-unknown/release/bwt_compressor.wasm docs/wasm/
 
 ### Publishing to GitHub Pages
 
-1. Merge this branch so `docs/` lands on the default branch.
-2. In the repo: **Settings → Pages → Build and deployment → Source: Deploy from a branch**.
-3. Choose branch `master`, folder `/docs`, Save.
+Pages is configured to **deploy from the `master` branch, `/docs` folder**, and
+rebuilds automatically on every push to `master`. If it ever needs reconfiguring:
+**Settings → Pages → Build and deployment → Source: Deploy from a branch →
+`master` / `/docs`**.
 
-The site goes live at `https://<owner>.github.io/<repo>/`.
+## Legacy C++ version
+
+The [`legacy/`](legacy/) folder contains the **original C++ implementation** of
+this project, unchanged from the pre-Rust version: all `.cpp`/`.h` sources
+(`main.cpp`, `bw.cpp`, `rle.cpp`, `mtf.cpp`, `model.cpp`, `file.cpp`,
+`a_coder.cpp`, `a_decoder.cpp`, and headers), plus its original `README.md`,
+`LICENSE`, and `.gitignore`. It is kept for reference only — the Rust
+implementation in `src/` is the maintained version.
 
 ## CI
 
