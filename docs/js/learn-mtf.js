@@ -74,5 +74,18 @@ export function buildMtfLesson(container, { output } = {}) {
     });
   }
 
+
+  const zeros = outputs.filter((v) => v === 0).length;
+  const avg = outputs.reduce((a, b) => a + b, 0) / outputs.length;
+  frames.push({
+    caption: `${zeros}/${outputs.length} symbols became index 0 (almost free), average index ${avg.toFixed(2)}. Small indices mean high probability — the next stage, arithmetic coding, spends fewer bits on them.`,
+    draw: (d) => {
+      const r = row();
+      r.append(label('output'));
+      outputs.forEach((v) => r.append(cell(String(v), v <= 1 ? 'repeat' : '')));
+      d.append(r);
+    },
+  });
+
   return createPlayer(container, { frames, interval: 2000 });
 }
