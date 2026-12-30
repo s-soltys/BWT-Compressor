@@ -21,6 +21,7 @@ export function buildMtfLesson(container) {
   SEQUENCE.forEach((symbol) => {
     const index = list.indexOf(symbol);
     outputs.push(index);
+    const soFar = [...outputs];
     frames.push({
       caption: `Read “${symbol}”: it sits at index ${index} → output ${index}. Now move “${symbol}” to the front.`,
       draw: (d) => {
@@ -30,7 +31,7 @@ export function buildMtfLesson(container) {
         d.append(r);
         const out = row();
         out.append(label('output'));
-        out.append(cell(String(index), 'repeat'));
+        soFar.forEach((v, i) => out.append(cell(String(v), i === soFar.length - 1 ? 'repeat active' : 'repeat')));
         d.append(out);
       },
     });
