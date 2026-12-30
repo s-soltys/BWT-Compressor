@@ -47,26 +47,25 @@ export function buildBwtLesson(container, { chars, order, primary }) {
     });
   }
 
-  frames.push({
-    caption: 'Read down the LAST column: that is the BWT output. Similar bytes now sit next to each other.',
-    draw: (d) => {
-      const out = [];
-      order.forEach((start, rank) => {
-        const rot = rotation(chars, start);
-        const r = row();
-        r.append(label(`rank ${rank}`));
-        rot.forEach((ch, k) => {
-          const isLast = k === n - 1;
-          if (isLast) out.push(ch);
-          r.append(cell(ch, isLast ? 'last' : ''));
+  const extracted = [];
+  order.forEach((start, rank) => {
+    const rot = rotation(chars, start);
+    extracted.push(rot[n - 1]);
+    frames.push({
+      caption: `Rank ${rank}: read the LAST byte “${rot[n - 1]}” and append it to the BWT output (${extracted.length}/${n}).`,
+      draw: (d) => {
+        order.slice(0, rank + 1).forEach((s, r) => {
+          const rowEl = row();
+          rowEl.append(label(`rank ${r}`));
+          rotation(chars, s).forEach((ch, k) => rowEl.append(cell(ch, k === n - 1 ? (r === rank ? 'last active' : 'last') : '')));
+          d.append(rowEl);
         });
-        d.append(r);
-      });
-      const o = row();
-      o.append(label('BWT out'));
-      out.forEach((ch) => o.append(cell(ch, 'last')));
-      d.append(o);
-    },
+        const o = row();
+        o.append(label('BWT out'));
+        extracted.forEach((ch) => o.append(cell(ch, 'last')));
+        d.append(o);
+      },
+    });
   });
 
   frames.push({
